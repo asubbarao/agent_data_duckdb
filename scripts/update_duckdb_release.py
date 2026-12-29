@@ -74,8 +74,10 @@ def duckdb_version_parts(duckdb_version: str) -> tuple[int, int, int]:
 def candidate_crate_versions(duckdb_version: str) -> list[str]:
     major, minor, patch = duckdb_version_parts(duckdb_version)
     normal = f"{major}.{minor}.{patch}"
-    # duckdb-rs uses 1.10XYZ.0 for DuckDB 1.5+ releases.
-    encoded = f"{major}.{10000 + (minor * 100) + patch}.0"
+    # duckdb-rs keeps the crate major at 1 and encodes the DuckDB version in
+    # the middle component: 1.<major*10000 + minor*100 + patch>.0
+    # (DuckDB 1.5.6 -> 1.10506.0, DuckDB 2.0.1 -> 1.20001.0).
+    encoded = f"1.{major * 10000 + minor * 100 + patch}.0"
     return list(dict.fromkeys([encoded, normal]))
 
 
@@ -87,7 +89,7 @@ def resolve_crate_version(duckdb_version: str) -> str:
     duckdb_versions = crate_versions("duckdb")
     sys_versions = crate_versions("libduckdb-sys")
     major, minor, patch = duckdb_version_parts(duckdb_version)
-    encoded_prefix = f"{major}.{10000 + (minor * 100) + patch}."
+    encoded_prefix = f"1.{major * 10000 + minor * 100 + patch}."
     encoded_matches = sorted(
         (
             version
