@@ -1830,6 +1830,19 @@ impl Conversations {
         Ok(rows)
     }
 
+    /// `(session_id, timestamp, message_type, author)` for every active Codex
+    /// rollout row — the facts `read_stats(source := 'codex')` rolls up, read
+    /// through the same loader as `read_conversations` so the counts agree.
+    pub(crate) fn codex_activity(
+        path: Option<&str>,
+    ) -> Vec<(String, Option<String>, String, String)> {
+        Self::load_codex_rows(path, false, false, false)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|row| (row.session_id, row.timestamp, row.message_type, row.author))
+            .collect()
+    }
+
     fn codex_base_row(
         session_uuid: &str,
         file_name: &str,
