@@ -209,8 +209,8 @@ def apply_target(target: ReleaseTarget, update_lockfile: bool) -> None:
     )
     replace(
         EXTENSION_WORKFLOW,
-        r'exclude_archs: ".+"',
-        f'exclude_archs: "{target.excluded_archs}"',
+        r'exclude_archs: "[^"$]+',  # an expression may follow: it leaves out more for runs that start by themselves
+        f'exclude_archs: "{target.excluded_archs}',
     )
     for pyproject in EXAMPLE_PYPROJECTS:
         replace(pyproject, r'duckdb>=\d+\.\d+\.\d+', f"duckdb>={target.python_version}")
@@ -248,7 +248,7 @@ def parse_current_files() -> dict[str, str]:
         ),
         "workflow.duckdb_version": match_one(r"duckdb_version: (.+)", workflow, "workflow duckdb_version"),
         "workflow.ci_tools_version": match_one(r"ci_tools_version: (.+)", workflow, "workflow ci_tools_version"),
-        "workflow.excluded_archs": match_one(r'exclude_archs: "(.+)"', workflow, "workflow exclude_archs"),
+        "workflow.excluded_archs": match_one(r'exclude_archs: "([^"$]+)', workflow, "workflow exclude_archs"),
     }
     for pyproject in EXAMPLE_PYPROJECTS:
         current[f"{pyproject.relative_to(ROOT)}.duckdb"] = match_one(

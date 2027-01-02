@@ -1,6 +1,8 @@
 #
 # This workflow calls the main distribution pipeline from DuckDB to build, test and (optionally) release the extension
 #
+# Runs that start by themselves (main and pull requests) build for Linux only. Mac and Windows binaries are
+# built by hand: Actions > Main Extension Distribution Pipeline > Run workflow.
 name: Main Extension Distribution Pipeline
 on:
   push:
@@ -21,7 +23,7 @@ jobs:
       ci_tools_version: v1.5-variegata
       extension_name: agent_data
       extra_toolchains: rust
-      exclude_archs: "wasm_mvp;wasm_eh;wasm_threads;linux_amd64_musl"
+      exclude_archs: "wasm_mvp;wasm_eh;wasm_threads;linux_amd64_musl${{ github.event_name != 'workflow_dispatch' && ';windows_amd64;windows_amd64_mingw;windows_arm64;osx_amd64;osx_arm64' || '' }}"
 
   # Mapped column = raw field, checked with the duck_diff and finetype community
   # extensions. The sqllogictest suite above runs on every distribution
